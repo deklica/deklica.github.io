@@ -2895,6 +2895,7 @@
         .ri-star { color: #f5b942; font-size: 0.95rem; line-height: 1; margin-right: -0.15rem; }   /* zlatna zvezdica: istaknut addon (star: true) */
         .ri-name { font-weight: 600; color: var(--text); text-decoration: none; }
         a.ri-name:hover { color: var(--accent); }
+        .ri-name2, .rx-info h4 .ri-name2 { font-weight: 400; color: var(--text); }   /* n2: nastavak imena van linka, bez podebljanja */
         .ri-note { font-size: 0.85rem; color: var(--muted); }
         .ri-tag {
             font-size: 0.6rem;
@@ -4107,8 +4108,8 @@
         })();
 
         // "Odakle da krenem": zajednički tekst za oba prikaza (Pregled i Spisak). HTML je dozvoljen;
-        // refC(id, ime, podebljano) = link na addon u dEXE katalogu, refX(url, ime, podebljano) = spoljni link.
-        const refC = (id, name, b) => `<a href="#catalog/dexe/${id}"${b ? ' class="b"' : ''}>${name}</a>`;
+        // refC(id, ime, podebljano, repo) = link na addon u katalogu (repo podrazumevano 'dexe', ili id tuđeg repoa), refX(url, ime, podebljano) = spoljni link.
+        const refC = (id, name, b, repo = 'dexe') => `<a href="#catalog/${repo}/${id}"${b ? ' class="b"' : ''}>${name}</a>`;
         const refX = (url, name, b) => `<a href="${url}" target="_blank" rel="noopener"${b ? ' class="b"' : ''}>${name}</a>`;
         const REF_TORBOX = 'https://www.torbox.app/subscription?referral=53ce9635-cd0f-4411-a071-a501eb835734';
         const REF_START = {
@@ -4122,8 +4123,8 @@
                   en: `<b>A debrid service.</b> Free sources work, but for fast, reliable streams get a debrid; recommended: ${refX(REF_TORBOX, 'TorBox', 1)}. Activated in ${refC('script.module.resolveurl', 'ResolveURL')} or in the add-on.` },
                 { sr: `<b>Video addon.</b> Redom preporuke: ${refC('plugin.video.redlight', 'Red Light', 1)} › ${refC('plugin.video.pov', 'POV')} › ${refC('plugin.video.umbrella', 'Umbrella')}. Svi rade sa Trakt-om i debridom; dovoljan je jedan.`,
                   en: `<b>A video add-on.</b> In order of preference: ${refC('plugin.video.redlight', 'Red Light', 1)} › ${refC('plugin.video.pov', 'POV')} › ${refC('plugin.video.umbrella', 'Umbrella')}. All work with Trakt and debrid; one is enough.` },
-                { sr: `<b>Besplatan striming.</b> Ako ne ideš na debrid, najbolje opcije su ${refC('plugin.video.gratisred', 'Gratis Red', 1)} i ${refC('plugin.video.tmdbmovies', 'TMDb Movies', 1)}.`,
-                  en: `<b>Free streaming.</b> If you skip debrid, the best options are ${refC('plugin.video.gratisred', 'Gratis Red', 1)} and ${refC('plugin.video.tmdbmovies', 'TMDb Movies', 1)}.` },
+                { sr: `<b>Besplatan striming.</b> Ako ne ideš na debrid, najbolje opcije su ${refC('plugin.video.gratisred', 'Gratis Red', 1)} i ${refC('plugin.video.tmdbmovies', 'TMDb Movies', 1, 'repository.angelitto')}.`,
+                  en: `<b>Free streaming.</b> If you skip debrid, the best options are ${refC('plugin.video.gratisred', 'Gratis Red', 1)} and ${refC('plugin.video.tmdbmovies', 'TMDb Movies', 1, 'repository.angelitto')}.` },
                 { sr: `<b>Titlovi.</b> ${refC('service.subtitles.titlovi', 'Titlovi.com', 1)} <span class="dim">(za API ključ zahvali se vlasniku sajta ${refX('https://titlovi.com/donacije/', 'donacijom')})</span> i ${refC('service.subtitles.exyusubs', 'ExYuSubtitles', 1)}; ${refC('service.subloader', 'SubLoader', 1)} ih sam pokreće na početku filma.`,
                   en: `<b>Subtitles.</b> ${refC('service.subtitles.titlovi', 'Titlovi.com', 1)} <span class="dim">(thank the site owner for the API key with a ${refX('https://titlovi.com/donacije/', 'donation')})</span> and ${refC('service.subtitles.exyusubs', 'ExYuSubtitles', 1)}; ${refC('service.subloader', 'SubLoader', 1)} starts them automatically when playback begins.` },
                 { sr: `<b>Sve ostalo.</b> Muzika, radio, sport, IPTV, crtani, igre… bira se iz kategorija ispod; tu su samo addoni koji su se pokazali.`,
@@ -4152,6 +4153,7 @@
         //     'g' zalepljeno uz prethodni, bez razmaka (npr. zatvorena zagrada)
         //     's' precrtano
         //     'c' dugme za kopiranje
+        //     'd' bled, kao separator (npr. | između dva naziva)
         //
         // Nazivi repoa iz REF_REPOS postaju linkovi ka katalogu.
         const REF_PARTS = [
@@ -4167,8 +4169,8 @@
                   rows: [
                     { links: [['Yatse', 'https://play.google.com/store/apps/details?id=org.leetzone.android.yatsewidgetfree', 'bp'], [{ sr: 'najbolji Kodi daljinski i kastovanje', en: 'best Kodi remote control and cast' }, null]] },
                     { links: [['Kore', 'https://play.google.com/store/apps/details?id=org.xbmc.kore', 'bp'], ['Official Remote for Kodi', null], ['iOS', 'https://apps.apple.com/us/app/official-kodi-remote/id520480364']] },
-                    { links: [['Remote for Kodi / XBMC', 'https://play.google.com/store/apps/details?id=ch.berard.xbmcremotebeta']] },
-                    { links: [['OSMC Remote Control', 'https://osmc.tv/store/product/osmc-remote-control/', 'bp'], [{ sr: 'najbolji fizički daljinski za Kodi', en: 'best hardware remote for Kodi' }, null]] }
+                    { links: [['Remote for Kodi / XBMC', 'https://play.google.com/store/apps/details?id=ch.berard.xbmcremotebeta', 'bp'], [{ sr: 'treća opcija, ako ti prva dva ne odgovaraju', en: 'a third option if the first two don\'t suit you' }, null]] },
+                    { links: [['OSMC Remote Control', 'https://osmc.tv/store/product/osmc-remote-control/', 'b'], ['|', null, 'nd'], ['Ugoos UR02', 'https://ugoos.com/ugoos-bt-remote-control-ur02', 'bnp'], [{ sr: 'najbolji fizički daljinski za Kodi', en: 'best hardware remotes for Kodi' }, null]] }
                   ] },
                 { title: 'Raspberry Pi', url: 'https://www.raspberrypi.com/', sr: 'Sistemi i alati za Kodi na Raspberry Pi-ju.', en: 'Systems and tools for Kodi on a Raspberry Pi.',
                   rows: [
@@ -4215,14 +4217,14 @@
                   ] },
                 { title: { sr: 'Ostale streaming aplikacije', en: 'Other streaming apps' },
                   rows: [
-                    { links: [['Stremio', 'https://www.stremio.com/', 'b'], ['/', null, 'n'], ['Nuvio', 'https://nuvio.tv/', 'bn'], ['(Win, Linux, macOS, Android, Android TV, iOS)', null, 'r'], ['Web App', 'https://app.strem.io/', 'r']] },
+                    { links: [['Stremio', 'https://www.stremio.com/', 'b'], ['/', null, 'n'], ['Nuvio', 'https://nuvio.tv/', 'bn'], ['/', null, 'n'], ['WuPlay', 'https://github.com/wuplayapp/wuplay-releases', 'bn'], ['(Win, Linux, macOS, Android, Android TV, iOS)', null, 'r'], ['Web App', 'https://app.strem.io/', 'r']] },
                     { dot: true, lbl: { sr: 'Stremio addoni', en: 'Stremio add-ons' }, links: [['stremio-addons.net', 'https://stremio-addons.net/']] },
                     { dot: true, lbl: { sr: 'Stremio alati', en: 'Stremio tools' }, links: [['Awesome Stremio', 'https://github.com/doingodswork/awesome-stremio']] },
                     { links: [['Syncler', 'https://syncler.net/', 'b'], [{ sr: '(Android, Android TV, pretplata)', en: '(Android, Android TV, subscription)' }, null, 'n'], ['SynclerScrapers repository', 'https://github.com/SynclerScrapers/repository.synclerscrapers', 'r'], ['Magnify Scrapers', 'https://magnify.pages.dev/']] },
                     { links: [['Debrid Stream', 'https://debridstream.com/', 'b'], [{ sr: '(Android, Android TV, pretplata)', en: '(Android, Android TV, subscription)' }, null, 'n'], ['Play Store', 'https://play.google.com/store/apps/details?id=com.debridstream.tv', 'r']] },
                     { links: [['Weyd', 'https://weyd.app/', 'b'], [{ sr: '(Android TV, pretplata)', en: '(Android TV, subscription)' }, null, 'n']] },
                     { links: [['Rokkr', 'https://www.rokkr.net/', 'b'], ['Watched', 'https://www.watched.com/', 'b'], ['(Win, Linux, macOS, Android)', null, 'n'], ['URL:', null, 'r'], ['HUHU.TO', null, 'kn'], ['OHA.TO', null, 'kn'], ['OLA.TO', null, 'kns']] },
-                    { links: [['Dezor', 'https://www.dezor.net/', 'b'], ['(Win, Linux, macOS, Android)', null, 'n'], ['URL:', null, 'r'], ['KOOL.TO', null, 'kn'], ['VAVOO.TO', null, 'kn']] }
+                    { links: [['Dezor', 'https://www.dezor.net/', 'b'], ['(Win, Linux, macOS, Android)', null, 'n'], ['URL:', null, 'r'], ['KOOL.TO', null, 'kn'], ['GEIL.TO', null, 'kn'], ['VAVOO.TO/NET/TOP', null, 'kn']] }
                   ] }
             ] },
             { id: 'accounts', sr: 'Nalozi', en: 'Accounts', cols: 2, cards: [
@@ -4274,19 +4276,20 @@
             'Torrest Add-on repository': '#catalog/repository.torrest', 'THE CREW REPO': '#catalog/repository.thecrew',
             'The WareHouse Repository': '#catalog/repository.thewarehouse', 'Octopus Repository': '#catalog/repository.octopus',
             "Narcacist's Wizard Repository": '#catalog/repository.NarcacistWizard', 'Magnetic Repo': '#catalog/repository.Magnetic',
-            "Hooty's Repository": '#catalog/repository.hooty', 'Rising Tides Repository': '#catalog/repository.Rising.Tides',
+            "Hooty's Repository": '#catalog/repository.hooty', 'Rising Tides Repository': '#catalog/repository.Rising.Tides', 'Animaniac Repository': '#catalog/repository.animaniac', "The Hermit's Repository": '#catalog/repository.hermit', 'DMM Repository': '#catalog/repository.dmm', 'Kodinerds Addon Repo': '#catalog/repository.kodinerds',
             'Loop Repository': '#catalog/repository.loop', 'Bugatsinho repository': '#catalog/repository.bugatsinho',
             'Arxtic Ape Addon Repository': '#catalog/repository.arxtic-ape', 'Grindhouse Repository': '#catalog/repository.grindhousekodi',
             'mbebe': '#catalog/repository.mbebe', 'frenchdj repository': '#catalog/repository.frenchdj', 'Dobbelina Repository': '#catalog/repository.dobbelina',
             'Zach Morris Add-ons': '#catalog/repository.zachmorris', 'CastagnaIT Repository': '#catalog/repository.castagnait',
             'Sandmann79s Repository': '#catalog/repository.sandmann79.plugins', 'Dis90 add-on repository': '#catalog/repository.dis90',
             'SlyGuy Repository': '#catalog/repository.slyguy', 'TIDAL2 Addons': '#catalog/repository.tidal2', 'Orion Repository': '#catalog/repository.orion',
-            'Yatse Kodi Add-on repository': '#catalog/repository.kodi.yatse.tv', 'Angelitto Repository': '#catalog/repository.angelitto', 'Diggz Repository': '#catalog/repository.diggz', 'Zeus768 Repository': '#catalog/repository.zeus768', "Prism's Repository": '#catalog/repository.prism', 'Enigma Repo': '#catalog/repository.enigmawiz', 'Chains Repository': '#catalog/repository.chainsrepo', 'Bee Queen': '#catalog/repository.Bee-Queen', 'Burekas Repo': '#catalog/repository.burekasKodi', 'Gujal Addons Repository': '#catalog/repository.gujal', 'peno64 Repository': '#catalog/repository.peno64', 'The7o9Repo': '#catalog/repository.709', 'TheLab Repository': '#catalog/repository.thelab', 'Arkane14 Repository': '#catalog/repository.arkane14', "Collabsvito that's my AiO REPO": '#catalog/repository.collabsvito', 'TechNEWSology Repository': '#catalog/repository.TechNEWSology', 'Forge Repository': '#catalog/repository.forge'
+            'Yatse Kodi Add-on repository': '#catalog/repository.kodi.yatse.tv', 'Angelitto Repository': '#catalog/repository.angelitto', 'Diggz Repository': '#catalog/repository.diggz', 'Zeus768 Repository': '#catalog/repository.zeus768', "Prism's Repository": '#catalog/repository.prism', 'Enigma Repo': '#catalog/repository.enigmawiz', 'Chains Repository': '#catalog/repository.chainsrepo', 'Bee Queen': '#catalog/repository.Bee-Queen', 'luc_repo': '#catalog/repository.luc_repo', 'Burekas Repo': '#catalog/repository.burekasKodi', 'Gujal Addons Repository': '#catalog/repository.gujal', 'peno64 Repository': '#catalog/repository.peno64', 'The7o9Repo': '#catalog/repository.709', 'TheLab Repository': '#catalog/repository.thelab', 'Arkane14 Repository': '#catalog/repository.arkane14', "Collabsvito that's my AiO REPO": '#catalog/repository.collabsvito', 'TechNEWSology Repository': '#catalog/repository.TechNEWSology', 'Forge Repository': '#catalog/repository.forge'
         };
 
         // Kategorija: { sr, en, items: [...] }  ili  { sr, en, groups: [{ sr, en, items }] } (podnaslovi); note (sr/en) ispod naslova
         // Addon: {
         //   n      ime
+        //   n2     nastavak imena koji nije deo linka (isti font kao ime), npr. n: 'The Crew', n2: 'Sport'
         //   star   true = zlatna zvezdica (istaknut)
         //   note   kratka napomena (fork, platforme...)
         //   tags   ['Debrid', 'Free']
@@ -4299,7 +4302,7 @@
             { sr: 'Filmovi i serije', en: 'Movies & TV Shows', groups: [
                 { sr: 'Najbolji', en: 'Best', items: [
                     { n: 'Red Light', star: true, note: 'Fen Light fork', tags: ['Debrid'], cat: 'dexe/plugin.video.redlight', url: 'https://github.com/The-Red-Wizard/TheRedWizard', repos: ['dEXE', 'The Red Repo'],
-                      extra: [{ lbl: 'Providers', links: [['Magneto Module', '#catalog/dexe/script.module.magneto'], ['Gears Scrapers', '#catalog/dexe/script.module.gearsscrapers'], ['Viper Scrapers', '#catalog/dexe/script.module.viperscrapers'], ['CocoScrapers', '#catalog/dexe/script.module.cocoscrapers']] }] },
+                      extra: [{ lbl: 'Providers', links: [['Gears Scrapers', '#catalog/dexe/script.module.gearsscrapers'], ['CocoScrapers', '#catalog/dexe/script.module.cocoscrapers'], ['Viper Scrapers', '#catalog/dexe/script.module.viperscrapers'], ['Magneto Module', '#catalog/dexe/script.module.magneto']] }] },
                     { n: 'POV', note: 'FEN fork', tags: ['Debrid'], cat: 'dexe/plugin.video.pov', url: 'https://github.com/kodiyashimaru', repos: ['dEXE', 'kodifitzwell repository'],
                       extra: [{ lbl: 'Providers', links: [['Magneto Module', '#catalog/dexe/script.module.magneto']] }] },
                     { n: 'Umbrella', tags: ['Debrid'], cat: 'dexe/plugin.video.umbrella', url: 'https://github.com/umbrellaplug', repos: ['dEXE', 'Umbrella Repository'],
@@ -4309,22 +4312,24 @@
                     { n: 'Seren', tags: ['Debrid'], cat: 'dexe/plugin.video.seren', url: 'https://github.com/nixgates/plugin.video.seren', repos: ['dEXE'],
                       extra: [{ lbl: 'Providers', links: [['a4kScrapers', 'https://bit.ly/a4kScrapers', 'c'], ['Orion', 'https://seren.orionoid.com', 'c']] }] },
                     { n: 'The Crew', note: 'Ghost, Homelander, Moria, Absolution', tags: ['Debrid'], cat: 'repository.thecrew/plugin.video.thecrew', repos: ['THE CREW REPO'] },
-                    { n: 'TMDb Movies', star: true, tags: ['Debrid', 'Free'], cat: 'dexe/plugin.video.tmdbmovies', repos: ['dEXE', 'Angelitto Repository'] },
+                    { n: 'TMDb Movies', star: true, tags: ['Debrid', 'Free'], cat: 'repository.angelitto/plugin.video.tmdbmovies', repos: ['Angelitto Repository'] },
                     { n: 'Forge', note: 'Fen Light fork', tags: ['Debrid'], cat: 'repository.forge/plugin.video.forge', repos: ['Forge Repository'] },
                     { n: 'The Gears', tags: ['Debrid'], cat: 'repository.chainsrepo/plugin.video.gears', repos: ['Chains Repository'] },
-                    { n: 'luc_kodi', tags: ['Debrid'], cat: 'repository.Bee-Queen/plugin.video.luc_kodi', repos: ['Bee Queen'] }
+                    { n: 'luc_kodi', tags: ['Debrid'], cat: 'repository.luc_repo/plugin.video.luc_kodi', repos: ['luc_repo'] },
+                    { n: 'C.O.S.M.O.S', tags: ['Debrid'], cat: 'repository.enigmawiz/plugin.video.cosmos', repos: ['Enigma Repo'] }
                 ] },
                 { sr: 'Torrent', en: 'Torrent', items: [
                     { n: 'Elementum', star: true, note: 'Pulsar / Quasar fork', cat: 'dexe/plugin.video.elementum', url: 'https://elementumorg.github.io/', repos: ['dEXE'],
                       extra: [{ lbl: 'P2P providers', links: [['Burst', '#catalog/dexe/script.elementum.burst'], ['Context Helper', '#catalog/dexe/context.elementum']] }] },
                     { n: 'Jacktook', tags: ['Debrid'], cat: 'dexe/plugin.video.jacktook', url: 'https://github.com/Sam-Max/plugin.video.jacktook', repos: ['dEXE', 'Jacktook Add-on Repository'],
-                      extra: [{ lbl: 'Indexer', links: [['Torrentio', 'https://torrentio.strem.fun', 'c'], ['Elfhosted', 'https://torrentio.elfhosted.com', 'c'], ['Jacktook Burst', '#catalog/dexe/script.jacktook.burst'], ['Plex, Jackett, Prowlarr', null]] }] },
+                      extra: [{ lbl: 'Indexer', links: [['Torrentio', 'https://torrentio.strem.fun', 'c'], ['Jacktook Burst', '#catalog/dexe/script.jacktook.burst'], ['Plex, Jackett, Prowlarr', null]] }] },
                     { n: 'Torrest', cat: 'dexe/plugin.video.torrest', url: 'https://github.com/i96751414/plugin.video.torrest', repos: ['dEXE', 'Jacktook Add-on Repository'] }
                 ] },
                 { sr: 'Besplatno', en: 'Free', items: [
                     { n: 'Gratis Red', star: true, note: 'Scrubs v2 fork', tags: ['Free'], cat: 'dexe/plugin.video.gratisred', repos: ['dEXE', 'The Red Repo'] },
                     { n: 'Free99', note: 'Scrubs v2 fork', tags: ['Free'], cat: 'dexe/plugin.video.free99', repos: ['dEXE', 'Diggz Repository'] },
-                    { n: 'Vidscr', tags: ['Free'], cat: 'dexe/plugin.video.vidscr', repos: ['dEXE', 'Zeus768 Repository'] }
+                    { n: 'Vidscr', tags: ['Free'], cat: 'dexe/plugin.video.vidscr', repos: ['dEXE', 'Zeus768 Repository'] },
+                    { n: 'Vidcore', tags: ['Free'], cat: 'dexe/plugin.video.vidcore', repos: ['dEXE', 'Enigma Repo'] }
                 ] },
                 { sr: 'Ostalo', en: 'Other', items: [
                     { n: 'Bee', star: true, note: 'all in one', cat: 'dexe/plugin.video.playlistbee', repos: ['dEXE'] },
@@ -4332,9 +4337,16 @@
                 ] }
             ] },
             { sr: 'Crtani i anime', en: 'Cartoons & anime', items: [
-                { n: 'WatchNixtoons2', star: true, cat: 'dexe/plugin.video.watchnixtoons2', repos: ['dEXE'] },
-                { n: 'Prism', note: 'Seren fork', tags: ['Debrid'], cat: 'repository.prism/plugin.video.prism', repos: ["Prism's Repository"] },
-                { n: 'Cartoonio', cat: 'repository.enigmawiz/plugin.video.cartoonio', repos: ['Enigma Repo'] }
+                { n: 'WatchNixtoons2', star: true, cat: 'dexe/plugin.video.watchnixtoons2', repos: ['dEXE', 'Animaniac Repository'] },
+                { n: 'Cartoonio', cat: 'dexe/plugin.video.cartoonio', repos: ['dEXE', 'Enigma Repo'] },
+                { n: 'Otaku', note: 'Anime', tags: ['Debrid'], cat: 'repository.hooty/plugin.video.otaku', repos: ["Hooty's Repository"] },
+                { n: 'Prism', note: 'Anime, Seren fork', tags: ['Debrid'], cat: 'repository.prism/plugin.video.prism', repos: ["Prism's Repository"] },
+                { n: 'Fanime F', note: 'Anime', cat: 'repository.animaniac/plugin.video.fanimef', repos: ['Animaniac Repository'] },
+                { n: 'One Pace Addon', note: 'Anime', cat: 'repository.animaniac/plugin.video.onepacepremium', repos: ['Animaniac Repository'] }
+            ] },
+            { sr: 'Alati za debrid i praćenje', en: 'Debrid & Track Tools', items: [
+                { n: 'ReAuthorize', star: true, note: { sr: 'jedna prijava i jedan Trakt slot za većinu addona', en: 'one sign-in and one Trakt slot for most add-ons' }, cat: 'dexe/script.module.reauthorize', repos: ['dEXE', "The Hermit's Repository"] },
+                { n: 'Debrid Media Manager', tags: ['Debrid'], cat: 'repository.dmm/plugin.video.dmm', repos: ['DMM Repository'] }
             ] },
             { sr: 'Programi / servisi', en: 'Programs / services', items: [
                 { n: 'SubLoader', star: true, note: 'service; AutoSubs / autoSRT / SubLoader fork', cat: 'dexe/service.subloader', repos: ['dEXE'] },
@@ -4347,6 +4359,7 @@
             { sr: 'Titlovi', en: 'Subtitles', items: [
                 { n: 'Titlovi', star: true, note: 'Official 2.0.1', cat: 'dexe/service.subtitles.titlovi', url: 'https://kodi.tv/addons/omega/service.subtitles.titlovi/', repos: ['dEXE'] },
                 { n: 'ExYuSubtitles', star: true, cat: 'dexe/service.subtitles.exyusubs', repos: ['dEXE'] },
+                { n: 'SubtitleDB', cat: 'dexe/service.subtitles.subtitledb', repos: ['dEXE'] },
                 { n: 'a4kSubtitles', cat: 'dexe/service.subtitles.a4ksubtitles', repos: ['dEXE', 'a4kSubtitles Repository'] },
                 { n: 'OpenSubtitles Plus', note: 'OpenSubtitles.com', cat: 'dexe/service.subtitles.opensubtitles_plus', repos: ['dEXE', 'Burekas Repo'] },
                 { n: 'OpenSubtitles.org by OpenSubtitles', cat: 'dexe/service.subtitles.opensubtitles_by_opensubtitles', repos: ['dEXE', 'Gujal Addons Repository'] },
@@ -4360,13 +4373,16 @@
                 { n: 'DreamMachine', cat: 'dexe/plugin.video.dreammachine', repos: ['dEXE', 'TheLab Repository'] }
             ] },
             { sr: 'Sport', en: 'Sport', items: [
-                { n: 'DLTV', star: true, note: '(Daddylive)', cat: 'dexe/plugin.video.dltv', repos: ['dEXE', 'Arkane14 Repository'] },
+                { n: 'Daddylive', star: true, cat: 'dexe/plugin.video.daddylive', repos: ['dEXE', 'THE CREW REPO'] },
+                { n: 'DLTV', note: '(Daddylive)', cat: 'dexe/plugin.video.dltv', repos: ['dEXE', 'Arkane14 Repository'] },
+                { n: 'Torque Lite', cat: 'dexe/plugin.video.torquelite', repos: ['dEXE', 'TheLab Repository'] },
                 { n: 'Mad Titan Sports V2.0', star: true, cat: 'repository.Magnetic/plugin.video.madtitansports', repos: ['Magnetic Repo'],
                   extra: [{ lbl: 'Config fix', links: [['Store Refresh Notifications & Enable GUI Front Page OFF', null]] }] },
                 { n: 'The Loop', cat: 'repository.loop/plugin.video.the-loop', repos: ['Loop Repository'] },
                 { n: 'Rising Tides', cat: 'repository.Rising.Tides/plugin.video.Rising.Tides', repos: ['Rising Tides Repository'] },
                 { n: 'SportHD', cat: 'repository.bugatsinho/plugin.video.sporthdme', repos: ['Bugatsinho repository'] },
-                { n: 'ApeX Sports', cat: 'repository.arxtic-ape/plugin.video.apex_sports', repos: ['Arxtic Ape Addon Repository'] }
+                { n: 'ApeX Sports', cat: 'repository.arxtic-ape/plugin.video.apex_sports', repos: ['Arxtic Ape Addon Repository'] },
+                { n: 'The Crew', n2: 'Sport', cat: 'repository.thecrew/plugin.video.thecrew', repos: ['THE CREW REPO'] }
             ] },
             { sr: 'Muzika', en: 'Music', items: [
                 { n: 'MP3 Streams Echoed', star: true, cat: 'dexe/plugin.audio.m3sr2019', repos: ['dEXE', 'The Red Repo'] },
@@ -4398,7 +4414,9 @@
                 { n: 'Disney+', cat: 'repository.slyguy/slyguy.disney.plus', repos: ['SlyGuy Repository'] },
                 { n: 'Hulu', cat: 'repository.slyguy/slyguy.hulu', repos: ['SlyGuy Repository'] },
                 { n: 'Paramount+', cat: 'repository.slyguy/slyguy.paramount.plus', repos: ['SlyGuy Repository'] },
-                { n: 'TIDAL2', cat: 'repository.tidal2/plugin.audio.tidal2', repos: ['TIDAL2 Addons'] }
+                { n: 'TIDAL2', cat: 'repository.tidal2/plugin.audio.tidal2', repos: ['TIDAL2 Addons'] },
+                { n: 'Deezer', cat: 'repository.kodinerds/plugin.video.deezer', repos: ['Kodinerds Addon Repo'] },
+                { n: 'Pandoki', note: 'Pandora Internet Radio', cat: 'repository.diggz/plugin.audio.pandoki', repos: ['Diggz Repository'] }
             ] },
             { sr: 'Razno', en: 'Miscellaneous', items: [
                 { n: 'Orion', cat: 'dexe/script.module.orion', repos: ['dEXE', 'Orion Repository'] },
@@ -4449,7 +4467,7 @@
                 let h = url
                     ? `<a href="${escapeHtml(url)}"${ext(url) ? ' target="_blank" rel="noopener"' : ''}${opt.includes('b') ? ' class="b"' : ''}>${t(text)}</a>`
                     : opt.includes('k') ? `<code class="ref-code">${t(text)}</code>`
-                    : `<span class="txt${opt.includes('b') ? ' b' : ''}${opt.includes('g') ? ' glue' : ''}">${t(text)}</span>`;
+                    : `<span class="txt${opt.includes('b') ? ' b' : ''}${opt.includes('g') ? ' glue' : ''}${opt.includes('d') ? ' ref-sep' : ''}">${t(text)}</span>`;
                 if (opt.includes('s')) h = `<s>${h}</s>`;
                 if (opt.includes('c')) h += `<button type="button" class="copy-btn copy-ico" data-copy="${escapeHtml(url)}" data-done="${escapeHtml(DONE_ICON)}" title="Copy URL" aria-label="Copy URL">${COPY_ICON}</button>`;
                 return h;
@@ -4496,7 +4514,7 @@
                         ? `<a href="${escapeHtml(REF_REPOS[r])}"${ext(REF_REPOS[r]) ? ' target="_blank" rel="noopener"' : ''}>${escapeHtml(r)}</a>`
                         : `<span>${escapeHtml(r)}</span>`).join('<span class="ref-sep">·</span>');
                     const extra = (a.extra || []).map(e => `<span class="ref-lbl">${t(e.lbl)}</span>${links(e.links)}`).join('');
-                    return `<div class="ref-item${a.star ? ' starred' : ''}"><div class="ri-main">${star}${name}${tags}${a.note ? `<span class="ri-note">${t(a.note)}</span>` : ''}${site}</div>
+                    return `<div class="ref-item${a.star ? ' starred' : ''}"><div class="ri-main">${star}${a.n2 ? `<span>${name} <span class="ri-name2">${escapeHtml(a.n2)}</span></span>` : name}${tags}${a.note ? `<span class="ri-note">${t(a.note)}</span>` : ''}${site}</div>
                         <div class="ri-side">${repos ? `<span class="ref-lbl">Repo</span>${repos}` : ''}${extra}</div></div>`;
             };
             REF_ADDONS.forEach((c, i) => {
@@ -4565,7 +4583,7 @@
                 let h = url
                     ? `<a class="rx-pill${opt.includes('b') ? ' strong' : ''}${tight}" href="${escapeHtml(url)}"${ext(url) ? ' target="_blank" rel="noopener"' : ''}>${t(text)}</a>`
                     : opt.includes('k') ? `<code class="rx-code${tight}">${t(text)}</code>`
-                    : `<span class="rx-txt${opt.includes('b') ? ' b' : ''}${tight}">${t(text)}</span>`;
+                    : `<span class="rx-txt${opt.includes('b') ? ' b' : ''}${tight}${opt.includes('d') ? ' ref-sep' : ''}">${t(text)}</span>`;
                 if (opt.includes('s')) h = `<s>${h}</s>`;
                 if (opt.includes('c')) h += `<button type="button" class="rx-copy" data-copy="${escapeHtml(url)}" title="Copy" aria-label="Copy URL">${COPY_ICON}</button>`;
                 return h;
@@ -4601,12 +4619,13 @@
                 return `<span class="rx-ic"${id ? ` data-id="${escapeHtml(id)}"` : ''} style="--h:${hue(a.n)}" aria-hidden="true">${initial(a.n)}${big && id && ICONS[id] ? `<img alt="" src="${escapeHtml(ICONS[id])}" onload="this.parentNode.classList.add('has-img')" onerror="this.remove()">` : ''}</span>`;
             };
             const ICONS = {};
+            const full = a => a.n + (a.n2 ? ' ' + a.n2 : '');
             const tile = (a, key) => {
                 ITEMS[key] = a;
                 const dots = (a.tags || []).map(x => `<i class="rx-dot ${x.toLowerCase()}"></i>`).join('');
-                const search = [a.n, plain(a.note), ...(a.repos || [])].join(' ').toLowerCase();
-                return `<button type="button" class="rx-tile" data-k="${key}" data-s="${escapeHtml(search)}" aria-label="${escapeHtml(a.n)}">`
-                    + `${icon(a)}${a.star ? '<span class="rx-badge" aria-hidden="true">★</span>' : ''}<span class="rx-tn">${escapeHtml(a.n)}</span><span class="rx-tdots">${dots}</span></button>`;
+                const search = [full(a), plain(a.note), ...(a.repos || [])].join(' ').toLowerCase();
+                return `<button type="button" class="rx-tile" data-k="${key}" data-s="${escapeHtml(search)}" aria-label="${escapeHtml(full(a))}">`
+                    + `${icon(a)}${a.star ? '<span class="rx-badge" aria-hidden="true">★</span>' : ''}<span class="rx-tn">${escapeHtml(full(a))}</span><span class="rx-tdots">${dots}</span></button>`;
             };
 
             let html = '<div class="rx-layout"><div class="rx-rail" role="navigation" aria-label="References">';
@@ -4658,7 +4677,7 @@
                 if (a.cat) acts += `<a class="rx-btn primary" href="#catalog/${escapeHtml(a.cat)}">${BI(a.cat.includes('/') ? 'Otvori u katalogu' : 'Otvori repo', a.cat.includes('/') ? 'Open in catalog' : 'Open repo')}</a>`;
                 if (a.url) acts += `<a class="rx-btn" href="${escapeHtml(a.url)}" target="_blank" rel="noopener">${escapeHtml(new URL(a.url).hostname.replace(/^www\./, ''))}</a>`;
                 info.innerHTML = `<button type="button" class="rx-info-close" aria-label="Close">×</button>
-                    <div class="rx-info-head">${icon(a, true)}<div><h4>${escapeHtml(a.n)}</h4><div class="rx-tagset">${tags}</div></div></div>
+                    <div class="rx-info-head">${icon(a, true)}<div><h4>${escapeHtml(a.n)}${a.n2 ? ` <span class="ri-name2">${escapeHtml(a.n2)}</span>` : ''}</h4><div class="rx-tagset">${tags}</div></div></div>
                     ${a.note ? `<p class="rx-info-note">${t(a.note)}</p>` : ''}${rows.map(row).join('')}${acts ? `<div class="rx-acts">${acts}</div>` : ''}`;
                 if (open) info.classList.add('open');
             };
@@ -5028,12 +5047,14 @@
         const cat = { data: null, loading: false, repo: 'dexe', type: 'all', q: '', sort: 'date', view: 'main', kodi: null, shown: PAGE_SIZE,
                       inside: null, contents: {}, base: '', pendingEnter: null, saved: null, index: null, all: null, dep: null, depOn: false };
         try { cat.repo = sessionStorage.getItem('catRepo') || cat.repo; cat.depOn = sessionStorage.getItem('catDep') === '1'; } catch (e) {}
+        if (cat.repo !== 'roooar') cat.depOn = false;
         const $ = id => document.getElementById(id);
         // 'all' = dEXE + Roooar + svi tuđi repoi (catalog/index.json, učitava se tek kad zatreba)
         // čip "Zastareli" (poslednji u kategorijama): repoi iz repos/_Deprecated (catalog/deprecated.json);
-        // vide se i pretražuju samo dok je on izabran, inače ne ulaze ni u spisak, ni u brojeve, ni u pretragu
-        const depMode = () => !cat.inside && cat.depOn;
-        const allMode = () => !cat.inside && !cat.depOn && cat.repo === 'all';
+        // vide se i pretražuju samo dok je on izabran, inače ne ulaze ni u spisak, ni u brojeve, ni u pretragu;
+        // čip postoji samo u Roooar katalogu (zastareli repoi su deo Roooar repoa), ne u dEXE ni u "Svi"
+        const depMode = () => !cat.inside && cat.depOn && cat.repo === 'roooar';
+        const allMode = () => !cat.inside && !depMode() && cat.repo === 'all';
         const baseAddons = () => cat.inside ? cat.inside.doc.addons : cat.repo === 'all' ? (cat.all || []) : ((cat.data.repos[cat.repo] || {}).addons || []);
         const curAddons = () => depMode() ? (cat.dep || []) : baseAddons();
         const setDep = on => {
@@ -5204,7 +5225,7 @@
             const blank = dm ? cat.repo === 'all' : allMode() && !catQuery() && !searched.length;
             const chip = (t, label, n, max) =>
                 `<button type="button" class="chip${!dm && cat.type === t ? ' active' : ''}${n || blank ? '' : ' empty'}" data-type="${t}">${label}${cntSpan('n', blank ? '\u00a0' : n, max)}</button>`;
-            const showDep = !cat.inside && !cat.depFailed;
+            const showDep = !cat.inside && !cat.depFailed && cat.repo === 'roooar';
             if (showDep && !cat.dep) loadDeprecated(() => renderChips(), true);
             const depN = dm ? catSearched().filter(a => inView(a, cat.view)).length : cat.dep ? cat.dep.length : '';
             const depChip = () => `<button type="button" class="chip chip-dep${dm ? ' active' : ''}${depN === 0 ? ' empty' : ''}" data-dep="1" title="${escapeHtml(document.documentElement.getAttribute('data-lang') === 'sr' ? 'Repoi koji više ne rade (repos/_Deprecated)' : 'Repos that are down (repos/_Deprecated)')}">${bi('Zastareli', 'Deprecated')}${cntSpan('n', depN === '' ? '\u00a0' : depN, cat.dep ? cat.dep.length : 99)}</button>`;
